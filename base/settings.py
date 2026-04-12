@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 from django.conf import settings
+import os
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -40,10 +42,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
+    'storages',
     'authentication',
     'ads',
     'qc',
-    'users_profile'
+    'users_profile',
+    'payments'
 ]
 
 MIDDLEWARE = [
@@ -61,7 +65,7 @@ ROOT_URLCONF = 'base.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'], 
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -170,24 +174,41 @@ USE_I18N = True
 
 USE_TZ = True
 
+DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+STATICFILES_STORAGE = 'storages.backends.s3boto3.S3StaticFilesStorage'
+
+STATICFILES_LOCATION = 'static'
+MEDIAFILES_LOCATION = 'media'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+
+DEEPSEEK_API_KEY = "sk-3acdbf5cf54c41a682759ca8d483f127"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
 WHATSAPP_PHONE_NUMBER_ID = "744259368772594"
-WHATSAPP_ACCESS_TOKEN     =  "EAAPm3Xst1MUBPE2gN1z0WcnEpdnIB55XcivzYx2mUtP1ZAjZBIRkMjdxRJaJKeUxnREx9tybho7DRGhIYBP0ukZAoHqYZAUNLYOMTl9iClZBHO04bxOWidTi6DXePlT53DyRtjAWsBblgqGIQroLshv7FkUq61qCKlBDNeBfd3UDhs5JEhgZCZAch16YFpT2rzaQorfjF40C9CY9ZAeT"
+WHATSAPP_ACCESS_TOKEN     =  "EAAKdtXJZC0ksBQzgbkP2wBuZC0mDZAEFFv9UmDio5NEGnWYQclF7UVjKMg4IdXzuBNoZA6RBV5GBKWhe3urg8y4FVszHmtyrPoydT3QOcnbtFntZCGwXIcBeRKJOv4BeRBjZCyZAMV7ftZCNC5sJHeUqoLy5xMu1YwHZASkKKhCyYT1s4iNzm5eZAHP148ppsN3ZAC2e4SopQX2jRD9kQ2FEH0wp16MBd5ZAZBrgkWEzuyG67kLLlQpffwrivZBFWpjCa1KN79MH2ENEHOypwUkWUxUuOvvSZCeLOoz7MYH5vj6CwZDZD"
 GOOGLE_CLIENT_ID = "818841382693-cod90ri5552h42ltpjad62b4kr242444.apps.googleusercontent.com"
 
+# ── Celery timing config ──────────────────────────
+CELERY_TEST_MODE = True   # ← flip to False for production
+
+# When TEST_MODE=True these are SECONDS, not hours
+AD_REVIEW_HOURS = 10      # 10 seconds to auto-approve (test)
+# ad.duration is 24 or 48 — in test mode that means 24s or 48s
+# ─────────────────────────────────────────────────
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_TIMEZONE = 'Asia/Kolkata'
+
+# Email Configuration
 EMAIL_BACKEND       = "django.core.mail.backends.smtp.EmailBackend"
 DEFAULT_FROM_EMAIL  = "tech@selectease.in"
 
@@ -196,3 +217,28 @@ EMAIL_PORT          = 465
 EMAIL_USE_SSL       = True
 EMAIL_HOST_USER     = "tech@selectease.in"
 EMAIL_HOST_PASSWORD = "iBppg6BqiG2h"
+
+# AWS S3 Settings for static and media files
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = 'selecteasebucket'
+AWS_S3_REGION_NAME = 'ap-south-1' # The region you chose in Step 1
+AWS_S3_SIGNATURE_VERSION = 's3v4'
+AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
+
+STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/'
+MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{MEDIAFILES_LOCATION}/'
+STATICFILES_STORAGE = 'storages.backends.s3boto3.S3StaticFilesStorage'
+
+STORAGES = {
+        "staticfiles": {
+            "BACKEND": "storages.backends.s3boto3.S3StaticStorage",
+            "OPTIONS": {"bucket_name": AWS_STORAGE_BUCKET_NAME},
+            "file_overwrite": False, 
+        },
+        "default": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+            "OPTIONS": {"bucket_name": AWS_STORAGE_BUCKET_NAME},
+            "file_overwrite": False, 
+        },
+}

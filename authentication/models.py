@@ -69,4 +69,3 @@ class Promoter(models.Model):
     balance = models.DecimalField(max_digits=10, decimal_places=2 , blank=True, null=True)
     no_of_ads = models.IntegerField(blank=True, null=True)
     whatsapp_number = models.CharField(max_length=20 , blank=True, null=True)
-    

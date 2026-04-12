@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.exceptions import ValidationError
 from authentication.models import Client , Promoter
+from django.conf import settings
 
 CITY_CHOICES = [
     ('pune',          'Pune'),

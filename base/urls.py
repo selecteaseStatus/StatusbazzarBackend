@@ -33,6 +33,7 @@ urlpatterns = [
     path('', include('authentication.urls')),
     path('ads/',include('ads.urls')),
     path('profile/',include('users_profile.urls')),
+    path('payments/',include('payments.urls')),
     path('api/token/blacklist/', TokenBlacklistView.as_view(), name='token_blacklist'),
 ]
 
